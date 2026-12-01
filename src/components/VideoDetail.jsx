@@ -1,11 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import ReactPlayer from "react-player";
-import { Typography, Box, Stack } from "@mui/material";
+import { Typography, Box, Stack, Button } from "@mui/material";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-
+import BookmarkAddRoundedIcon from "@mui/icons-material/BookmarkAddRounded";
+import FavoriteRoundedIcon from "@mui/icons-material/FavoriteRounded";
+import PlaylistAddRoundedIcon from "@mui/icons-material/PlaylistAddRounded";
 import { Videos, Loader } from "./";
 import { fetchFromAPI } from "../utils/fetchFromAPI";
+import { addToQueue, recordWatch, saveVideo } from "../utils/localStore";
 
 const VideoDetail = () => {
   const [videoDetail, setVideoDetail] = useState(null);
@@ -13,50 +16,43 @@ const VideoDetail = () => {
   const { id } = useParams();
 
   useEffect(() => {
-    fetchFromAPI(`videos?part=snippet,statistics&id=${id}`)
-      .then((data) => setVideoDetail(data.items[0]))
-
-    fetchFromAPI(`search?part=snippet&relatedToVideoId=${id}&type=video`)
-      .then((data) => setVideos(data.items))
+    let active = true;
+    fetchFromAPI(`videos?part=snippet,statistics&id=${id}`).then((data) => {
+      if (active) {
+        const video = data.items?.[0];
+        setVideoDetail(video || null);
+        if (video) recordWatch(video);
+      }
+    }).catch(() => { if (active) setVideoDetail(null); });
+    fetchFromAPI(`search?part=snippet&relatedToVideoId=${id}&type=video`).then((data) => { if (active) setVideos(data.items || []); }).catch(() => { if (active) setVideos([]); });
+    return () => { active = false; };
   }, [id]);
 
-  if(!videoDetail?.snippet) return <Loader />;
+  if (!videoDetail?.snippet) return <Loader />;
+  const { snippet: { title, channelId, channelTitle }, statistics = {} } = videoDetail;
+  const views = Number(statistics.viewCount || 0).toLocaleString();
+  const likes = Number(statistics.likeCount || 0).toLocaleString();
+  const saveCurrent = (list) => saveVideo({ id, snippet: videoDetail.snippet }, list);
 
-  const { snippet: { title, channelId, channelTitle }, statistics: { viewCount, likeCount } } = videoDetail;
-
-  return (
-    <Box minHeight="95vh">
-      <Stack direction={{ xs: "column", md: "row" }}>
-        <Box flex={1}>
-          <Box sx={{ width: "100%", position: "sticky", top: "86px" }}>
-            <ReactPlayer url={`https://www.youtube.com/watch?v=${id}`} className="react-player" controls />
-            <Typography color="#fff" variant="h5" fontWeight="bold" p={2}>
-              {title}
-            </Typography>
-            <Stack direction="row" justifyContent="space-between" sx={{ color: "#fff" }} py={1} px={2} >
-              <Link to={`/channel/${channelId}`}>
-                <Typography variant={{ sm: "subtitle1", md: 'h6' }}  color="#fff" >
-                  {channelTitle}
-                  <CheckCircleIcon sx={{ fontSize: "12px", color: "gray", ml: "5px" }} />
-                </Typography>
-              </Link>
-              <Stack direction="row" gap="20px" alignItems="center">
-                <Typography variant="body1" sx={{ opacity: 0.7 }}>
-                  {parseInt(viewCount).toLocaleString()} views
-                </Typography>
-                <Typography variant="body1" sx={{ opacity: 0.7 }}>
-                  {parseInt(likeCount).toLocaleString()} likes
-                </Typography>
-              </Stack>
-            </Stack>
-          </Box>
+  return <Box minHeight="95vh" sx={{color:"#fff"}}>
+    <Stack direction={{xs:"column",md:"row"}}>
+      <Box flex={1} minWidth={0}>
+        <Box sx={{width:"100%",position:{md:"sticky"},top:"86px"}}>
+          <ReactPlayer url={`https://www.youtube.com/watch?v=${id}`} className="react-player" controls width="100%" height="100%" />
+          <Typography variant="h5" fontWeight="bold" p={2}>{title}</Typography>
+          <Stack direction={{xs:"column",sm:"row"}} justifyContent="space-between" alignItems={{sm:"center"}} gap={1} px={2} py={1}>
+            <Link to={`/channel/${channelId}`}><Typography color="#fff" fontWeight="700">{channelTitle}<CheckCircleIcon sx={{fontSize:12,color:"gray",ml:"5px"}}/></Typography></Link>
+            <Typography variant="body2" sx={{opacity:.7}}>{views} views · {likes} likes</Typography>
+          </Stack>
+          <Stack direction="row" flexWrap="wrap" gap={1} px={2} pb={2}>
+            <Button size="small" variant="outlined" startIcon={<BookmarkAddRoundedIcon/>} onClick={()=>saveCurrent("watchLater")}>Watch later</Button>
+            <Button size="small" variant="outlined" startIcon={<FavoriteRoundedIcon/>} onClick={()=>saveCurrent("liked")}>Like</Button>
+            <Button size="small" variant="outlined" startIcon={<PlaylistAddRoundedIcon/>} onClick={()=>addToQueue({id,snippet:videoDetail.snippet})}>Add to queue</Button>
+          </Stack>
         </Box>
-        <Box px={2} py={{ md: 1, xs: 5 }} justifyContent="center" alignItems="center" >
-          <Videos videos={videos} direction="column" />
-        </Box>
-      </Stack>
-    </Box>
-  );
+      </Box>
+      <Box px={2} py={{md:1,xs:3}} justifyContent="center" alignItems="center"><Videos videos={videos} direction="column"/></Box>
+    </Stack>
+  </Box>;
 };
-
 export default VideoDetail;
