@@ -6,6 +6,9 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import BookmarkAddRoundedIcon from "@mui/icons-material/BookmarkAddRounded";
 import FavoriteRoundedIcon from "@mui/icons-material/FavoriteRounded";
 import PlaylistAddRoundedIcon from "@mui/icons-material/PlaylistAddRounded";
+import PictureInPictureAltRoundedIcon from "@mui/icons-material/PictureInPictureAltRounded";
+import { Snackbar, Alert } from "@mui/material";
+import { enterPictureInPicture, isNativeAndroid } from "../utils/nativePlayer";
 import { Videos, Loader } from "./";
 import { fetchFromAPI } from "../utils/fetchFromAPI";
 import { addToQueue, recordWatch, saveVideo } from "../utils/localStore";
@@ -13,6 +16,7 @@ import { addToQueue, recordWatch, saveVideo } from "../utils/localStore";
 const VideoDetail = () => {
   const [videoDetail, setVideoDetail] = useState(null);
   const [videos, setVideos] = useState(null);
+  const [playerMessage, setPlayerMessage] = useState("");
   const { id } = useParams();
   useEffect(() => {
     let active = true;
@@ -45,11 +49,13 @@ const VideoDetail = () => {
             <Button size="small" variant="outlined" startIcon={<BookmarkAddRoundedIcon/>} onClick={()=>saveCurrent("watchLater")}>Watch later</Button>
             <Button size="small" variant="outlined" startIcon={<FavoriteRoundedIcon/>} onClick={()=>saveCurrent("liked")}>Like</Button>
             <Button size="small" variant="outlined" startIcon={<PlaylistAddRoundedIcon/>} onClick={()=>addToQueue({id,snippet:videoDetail.snippet})}>Add to queue</Button>
+            {isNativeAndroid() && <Button size="small" variant="contained" color="success" startIcon={<PictureInPictureAltRoundedIcon/>} onClick={()=>enterPictureInPicture().catch(error=>setPlayerMessage(error.message||"Picture-in-Picture could not be started."))}>Picture in picture</Button>}
           </Stack>
         </Box>
       </Box>
       <Box px={2} py={{md:1,xs:2}} sx={{maxWidth:{md:370},width:{xs:"100%",md:370}}}><Typography fontWeight={800} mb={1} sx={{color:"#183d38"}}>Up next</Typography><Videos videos={videos} direction="column"/></Box>
     </Stack>
+    <Snackbar open={Boolean(playerMessage)} autoHideDuration={4500} onClose={()=>setPlayerMessage("")}><Alert severity="info" onClose={()=>setPlayerMessage("")}>{playerMessage}</Alert></Snackbar>
   </Box>;
 };
 export default VideoDetail;
