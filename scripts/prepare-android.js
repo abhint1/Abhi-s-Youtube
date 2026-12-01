@@ -11,7 +11,7 @@ if (!fs.existsSync(manifestPath) || !fs.existsSync(mainActivityPath)) {
 }
 
 let manifest = fs.readFileSync(manifestPath, "utf8");
-manifest = manifest.replace(/<activity([^>]*android:name="\\.MainActivity"[^>]*)>/, (match, attrs) => {
+manifest = manifest.replace(/<activity([^>]*android:name="[^"]*MainActivity"[^>]*)>/, (match, attrs) => {
   let next = attrs;
   if (!/android:supportsPictureInPicture=/.test(next)) next += ' android:supportsPictureInPicture="true"';
   if (!/android:resizeableActivity=/.test(next)) next += ' android:resizeableActivity="true"';
