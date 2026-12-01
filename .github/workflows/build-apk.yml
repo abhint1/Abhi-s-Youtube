@@ -39,6 +39,9 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
+      - name: Install ATUBE native Android integrations
+        run: node scripts/prepare-android.js
+
       - name: Sync web app into Android project
         run: npx cap sync android
 
@@ -59,9 +62,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-build-${{ github.run_number }}
-          name: Abhi YouTube APK — Build ${{ github.run_number }}
+          name: ATUBE APK — Build ${{ github.run_number }}
           body: |
-            Automatically generated Android debug APK for branch `feature/premium-local-first`.
+            Automatically generated Android debug APK for branch `${{ github.ref_name }}`.
 
             Download `app-debug.apk` directly below. No artifact ZIP extraction required.
           files: android/app/build/outputs/apk/debug/app-debug.apk
