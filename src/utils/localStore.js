@@ -9,7 +9,7 @@ const defaults = {
     distractionFree: false,
     dataSaver: false,
     shortsEnabled: true,
-    theme: "dark",
+    theme: "light",
   },
   stats: { totalWatchSeconds: 0, sessions: 0 },
 };
