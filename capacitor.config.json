@@ -1,0 +1,6 @@
+{
+  "appId": "com.abhishek.abhiyoutube",
+  "appName": "Abhi YouTube",
+  "webDir": "build",
+  "bundledWebRuntime": false
+}
