@@ -14,35 +14,30 @@ const VideoDetail = () => {
   const [videoDetail, setVideoDetail] = useState(null);
   const [videos, setVideos] = useState(null);
   const { id } = useParams();
-
   useEffect(() => {
     let active = true;
-    fetchFromAPI(`videos?part=snippet,statistics&id=${id}`).then((data) => {
-      if (active) {
-        const video = data.items?.[0];
-        setVideoDetail(video || null);
-        if (video) recordWatch(video);
-      }
+    fetchFromAPI(`videos?part=snippet,statistics&id=${id}`).then(data => {
+      if (active) { const video = data.items?.[0]; setVideoDetail(video || null); if (video) recordWatch(video); }
     }).catch(() => { if (active) setVideoDetail(null); });
-    fetchFromAPI(`search?part=snippet&relatedToVideoId=${id}&type=video`).then((data) => { if (active) setVideos(data.items || []); }).catch(() => { if (active) setVideos([]); });
+    fetchFromAPI(`search?part=snippet&relatedToVideoId=${id}&type=video`).then(data => { if (active) setVideos(data.items || []); }).catch(() => { if (active) setVideos([]); });
     return () => { active = false; };
   }, [id]);
-
   if (!videoDetail?.snippet) return <Loader />;
   const { snippet: { title, channelId, channelTitle }, statistics = {} } = videoDetail;
   const views = Number(statistics.viewCount || 0).toLocaleString();
   const likes = Number(statistics.likeCount || 0).toLocaleString();
-  const saveCurrent = (list) => saveVideo({ id, snippet: videoDetail.snippet }, list);
-
-  return <Box minHeight="95vh" sx={{color:"#fff"}}>
-    <Stack direction={{xs:"column",md:"row"}}>
+  const saveCurrent = list => saveVideo({ id, snippet: videoDetail.snippet }, list);
+  return <Box minHeight="95vh" sx={{color:"#203b37",maxWidth:1440,mx:"auto",px:{xs:0,md:2},pb:8}}>
+    <Stack direction={{xs:"column",md:"row"}} gap={2}>
       <Box flex={1} minWidth={0}>
         <Box sx={{width:"100%",position:{md:"sticky"},top:"86px"}}>
-          <ReactPlayer url={`https://www.youtube.com/watch?v=${id}`} className="react-player" controls width="100%" height="100%" />
-          <Typography variant="h5" fontWeight="bold" p={2}>{title}</Typography>
+          <Box sx={{overflow:"hidden",borderRadius:{md:3},bgcolor:"#0d1715"}}>
+            <ReactPlayer url={`https://www.youtube.com/watch?v=${id}`} className="react-player" controls width="100%" height="100%" />
+          </Box>
+          <Typography variant="h5" fontWeight={850} p={2} sx={{color:"#183d38"}}>{title}</Typography>
           <Stack direction={{xs:"column",sm:"row"}} justifyContent="space-between" alignItems={{sm:"center"}} gap={1} px={2} py={1}>
-            <Link to={`/channel/${channelId}`}><Typography color="#fff" fontWeight="700">{channelTitle}<CheckCircleIcon sx={{fontSize:12,color:"gray",ml:"5px"}}/></Typography></Link>
-            <Typography variant="body2" sx={{opacity:.7}}>{views} views · {likes} likes</Typography>
+            <Link to={`/channel/${channelId}`}><Typography sx={{color:"#315b55"}} fontWeight="800">{channelTitle}<CheckCircleIcon sx={{fontSize:12,color:"#168779",ml:"5px"}}/></Typography></Link>
+            <Typography variant="body2" sx={{color:"#718581"}}>{views} views · {likes} likes</Typography>
           </Stack>
           <Stack direction="row" flexWrap="wrap" gap={1} px={2} pb={2}>
             <Button size="small" variant="outlined" startIcon={<BookmarkAddRoundedIcon/>} onClick={()=>saveCurrent("watchLater")}>Watch later</Button>
@@ -51,7 +46,7 @@ const VideoDetail = () => {
           </Stack>
         </Box>
       </Box>
-      <Box px={2} py={{md:1,xs:3}} justifyContent="center" alignItems="center"><Videos videos={videos} direction="column"/></Box>
+      <Box px={2} py={{md:1,xs:2}} sx={{maxWidth:{md:370}}}><Typography fontWeight={800} mb={1} sx={{color:"#183d38"}}>Up next</Typography><Videos videos={videos} direction="column"/></Box>
     </Stack>
   </Box>;
 };
