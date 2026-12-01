@@ -13,6 +13,9 @@ const options = {
 };
 
 export const fetchFromAPI = async (url) => {
+  if (!process.env.REACT_APP_RAPID_API_KEY) {
+    throw new Error('ATUBE API key is not configured. Add RAPID_API_KEY to GitHub Actions secrets and rebuild.');
+  }
   const { data } = await axios.get(`${BASE_URL}/${url}`, options);
 
   return data;
