@@ -17,23 +17,25 @@ const VideoDetail = () => {
   useEffect(() => {
     let active = true;
     fetchFromAPI(`videos?part=snippet,statistics&id=${id}`).then(data => {
-      if (active) { const video = data.items?.[0]; setVideoDetail(video || null); if (video) recordWatch(video); }
-    }).catch(() => { if (active) setVideoDetail(null); });
-    fetchFromAPI(`search?part=snippet&relatedToVideoId=${id}&type=video`).then(data => { if (active) setVideos(data.items || []); }).catch(() => { if (active) setVideos([]); });
-    return () => { active = false; };
-  }, [id]);
-  if (!videoDetail?.snippet) return <Loader />;
-  const { snippet: { title, channelId, channelTitle }, statistics = {} } = videoDetail;
-  const views = Number(statistics.viewCount || 0).toLocaleString();
-  const likes = Number(statistics.likeCount || 0).toLocaleString();
-  const saveCurrent = list => saveVideo({ id, snippet: videoDetail.snippet }, list);
+      if (active) { const video=data.items?.[0];setVideoDetail(video||null);if(video)recordWatch(video); }
+    }).catch(()=>{if(active)setVideoDetail(null);});
+    fetchFromAPI(`search?part=snippet&relatedToVideoId=${id}&type=video`).then(data=>{if(active)setVideos(data.items||[]);}).catch(()=>{if(active)setVideos([]);});
+    return ()=>{active=false;};
+  },[id]);
+  if(!videoDetail?.snippet)return <Loader/>;
+  const {snippet:{title,channelId,channelTitle},statistics={}}=videoDetail;
+  const views=Number(statistics.viewCount||0).toLocaleString();
+  const likes=Number(statistics.likeCount||0).toLocaleString();
+  const saveCurrent=list=>saveVideo({id,snippet:videoDetail.snippet},list);
   return <Box minHeight="95vh" sx={{color:"#203b37",maxWidth:1440,mx:"auto",px:{xs:0,md:2},pb:8}}>
-    <Stack direction={{xs:"column",md:"row"}} gap={2}>
+    <Stack direction={{xs:"column",md:"row"}} gap={2} alignItems="flex-start">
       <Box flex={1} minWidth={0}>
-        <Box sx={{width:"100%",position:{md:"sticky"},top:"86px"}}>
-          <Box sx={{overflow:"hidden",borderRadius:{md:3},bgcolor:"#0d1715"}}>
-            <ReactPlayer url={`https://www.youtube.com/watch?v=${id}`} className="react-player" controls width="100%" height="100%" />
+        <Box sx={{position:"sticky",top:{xs:0,md:72},zIndex:10,width:"100%",bgcolor:"#f5f8f7",pt:{xs:0,md:1}}}>
+          <Box sx={{overflow:"hidden",borderRadius:{xs:0,md:3},bgcolor:"#0d1715",aspectRatio:"16/9",boxShadow:"0 5px 24px rgba(15,50,43,.12)"}}>
+            <ReactPlayer url={`https://www.youtube.com/watch?v=${id}`} controls width="100%" height="100%" playing={false} playsinline config={{youtube:{playerVars:{rel:0,modestbranding:1,playsinline:1}}}}/>
           </Box>
+        </Box>
+        <Box>
           <Typography variant="h5" fontWeight={850} p={2} sx={{color:"#183d38"}}>{title}</Typography>
           <Stack direction={{xs:"column",sm:"row"}} justifyContent="space-between" alignItems={{sm:"center"}} gap={1} px={2} py={1}>
             <Link to={`/channel/${channelId}`}><Typography sx={{color:"#315b55"}} fontWeight="800">{channelTitle}<CheckCircleIcon sx={{fontSize:12,color:"#168779",ml:"5px"}}/></Typography></Link>
@@ -46,7 +48,7 @@ const VideoDetail = () => {
           </Stack>
         </Box>
       </Box>
-      <Box px={2} py={{md:1,xs:2}} sx={{maxWidth:{md:370}}}><Typography fontWeight={800} mb={1} sx={{color:"#183d38"}}>Up next</Typography><Videos videos={videos} direction="column"/></Box>
+      <Box px={2} py={{md:1,xs:2}} sx={{maxWidth:{md:370},width:{xs:"100%",md:370}}}><Typography fontWeight={800} mb={1} sx={{color:"#183d38"}}>Up next</Typography><Videos videos={videos} direction="column"/></Box>
     </Stack>
   </Box>;
 };
