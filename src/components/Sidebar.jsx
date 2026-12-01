@@ -1,36 +1,27 @@
 import React from "react";
-import { Stack } from "@mui/material";
-
+import { Box, Chip, Stack } from "@mui/material";
 import { categories } from "../utils/constants";
 
-const Categories = ({ selectedCategory, setSelectedCategory }) => (
-  <Stack
-    direction="row"
-    sx={{
-      overflowY: "auto",
-      height: { sx: "auto", md: "95%" },
-      flexDirection: { md: "column" },
-    }}
-  >
-    {categories.map((category) => (
-      <button
-        className="category-btn"
-        onClick={() => setSelectedCategory(category.name)}
-        style={{
-          background: category.name === selectedCategory && "#FC1503",
-          color: "white",
-        }}
-        key={category.name}
-      >
-        <span style={{ color: category.name === selectedCategory ? "white" : "red", marginRight: "15px" }}>
-          {category.icon}
-        </span>
-        <span style={{ opacity: category.name === selectedCategory ? "1" : "0.8" }}>
-          {category.name}
-        </span>
-      </button>
-    ))}
-  </Stack>
+const Sidebar = ({ selectedCategory, setSelectedCategory }) => (
+  <Box sx={{ width: "100%", overflow: "hidden", px: { xs: 1.5, md: 3 }, pt: 1.5 }}>
+    <Stack direction="row" spacing={1} sx={{ overflowX: "auto", pb: 1, scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" } }}>
+      {categories.map((category) => (
+        <Chip
+          key={category.name}
+          icon={category.icon}
+          label={category.name}
+          onClick={() => setSelectedCategory(category.name)}
+          sx={{
+            flexShrink: 0, height: 40, px: 0.5, borderRadius: "13px",
+            fontWeight: 700, fontSize: 14,
+            bgcolor: selectedCategory === category.name ? "#176B62" : "#edf3f2",
+            color: selectedCategory === category.name ? "#fff" : "#314744",
+            "& .MuiChip-icon": { color: selectedCategory === category.name ? "#fff" : "#52736e" },
+            "&:hover": { bgcolor: selectedCategory === category.name ? "#12584f" : "#dfeae7" }
+          }}
+        />
+      ))}
+    </Stack>
+  </Box>
 );
-
-export default Categories;
+export default Sidebar;
