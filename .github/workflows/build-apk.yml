@@ -55,7 +55,7 @@ jobs:
           retention-days: 14
 
       - name: Publish direct APK download
-        if: github.ref == 'refs/heads/feature/premium-local-first'
+        if: contains(fromJSON('["refs/heads/feature/premium-local-first","refs/heads/feature/atube-ui-refresh"]'), github.ref)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-build-${{ github.run_number }}
