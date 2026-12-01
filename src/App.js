@@ -4,7 +4,7 @@ import { ChannelDetail, VideoDetail, SearchFeed, Navbar, Feed, Library, Settings
 
 const App = () => (
   <BrowserRouter>
-    <Box sx={{ minHeight: "100vh", backgroundColor: "#090b10", color: "#f5f7fb", pb: { xs: 9, md: 2 } }}>
+    <Box sx={{ minHeight: "100vh", backgroundColor: "#f5f8f7", color: "#203b37", pb: { xs: 9, md: 2 } }}>
       <Navbar />
       <Routes>
         <Route path="/" element={<Feed />} />
