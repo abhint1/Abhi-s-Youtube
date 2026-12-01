@@ -1,42 +1,30 @@
-import MusicNoteIcon from '@mui/icons-material/MusicNote';
-import HomeIcon from '@mui/icons-material/Home';
-import CodeIcon from '@mui/icons-material/Code';
-import OndemandVideoIcon from '@mui/icons-material/OndemandVideo';
-import SportsEsportsIcon from '@mui/icons-material/SportsEsports';
-import LiveTvIcon from '@mui/icons-material/LiveTv';
-import SchoolIcon from '@mui/icons-material/School';
-import FaceRetouchingNaturalIcon from '@mui/icons-material/FaceRetouchingNatural';
-import CheckroomIcon from '@mui/icons-material/Checkroom';
-import GraphicEqIcon from '@mui/icons-material/GraphicEq';
-import TheaterComedyIcon from '@mui/icons-material/TheaterComedy';
-import FitnessCenterIcon from '@mui/icons-material/FitnessCenter';
-import DeveloperModeIcon from '@mui/icons-material/DeveloperMode';
+import HomeRoundedIcon from '@mui/icons-material/HomeRounded';
+import WhatshotRoundedIcon from '@mui/icons-material/WhatshotRounded';
+import MusicNoteRoundedIcon from '@mui/icons-material/MusicNoteRounded';
+import SportsSoccerRoundedIcon from '@mui/icons-material/SportsSoccerRounded';
+import MovieRoundedIcon from '@mui/icons-material/MovieRounded';
+import RestaurantRoundedIcon from '@mui/icons-material/RestaurantRounded';
+import TravelExploreRoundedIcon from '@mui/icons-material/TravelExploreRounded';
+import SentimentVerySatisfiedRoundedIcon from '@mui/icons-material/SentimentVerySatisfiedRounded';
+import SchoolRoundedIcon from '@mui/icons-material/SchoolRounded';
+import NewspaperRoundedIcon from '@mui/icons-material/NewspaperRounded';
 
-export const logo = 'https://i.ibb.co/s9Qys2j/logo.png';
-
+export const logo = '/atube-logo.svg';
 export const categories = [
-  { name: 'New', icon: <HomeIcon />, },
-  { name: 'JS Mastery', icon: <CodeIcon />, },
-  { name: 'Coding', icon: <CodeIcon />, },
-  { name: 'ReactJS', icon: <CodeIcon />, },
-  { name: 'NextJS', icon: <CodeIcon />, },
-  { name: 'Music', icon: <MusicNoteIcon /> },
-  { name: 'Education', icon: <SchoolIcon />, },
-  { name: 'Podcast', icon: <GraphicEqIcon />, },
-  { name: 'Movie', icon: <OndemandVideoIcon />, },
-  { name: 'Gaming', icon: <SportsEsportsIcon />, },
-  { name: 'Live', icon: <LiveTvIcon />, },
-  { name: 'Sport', icon: <FitnessCenterIcon />, },
-  { name: 'Fashion', icon: <CheckroomIcon />, },
-  { name: 'Beauty', icon: <FaceRetouchingNaturalIcon />, },
-  { name: 'Comedy', icon: <TheaterComedyIcon />, },
-  { name: 'Gym', icon: <FitnessCenterIcon />, },
-  { name: 'Crypto', icon: <DeveloperModeIcon />, },
+  { name: 'For you', query: 'popular videos', icon: <HomeRoundedIcon /> },
+  { name: 'Trending', query: 'trending videos today', icon: <WhatshotRoundedIcon /> },
+  { name: 'Music', query: 'popular music videos', icon: <MusicNoteRoundedIcon /> },
+  { name: 'Sports', query: 'sports highlights', icon: <SportsSoccerRoundedIcon /> },
+  { name: 'Entertainment', query: 'entertainment videos', icon: <MovieRoundedIcon /> },
+  { name: 'Food', query: 'food and cooking videos', icon: <RestaurantRoundedIcon /> },
+  { name: 'Travel', query: 'travel videos', icon: <TravelExploreRoundedIcon /> },
+  { name: 'Comedy', query: 'funny comedy videos', icon: <SentimentVerySatisfiedRoundedIcon /> },
+  { name: 'Learning', query: 'interesting educational videos', icon: <SchoolRoundedIcon /> },
+  { name: 'News', query: 'latest news videos', icon: <NewspaperRoundedIcon /> },
 ];
-
 export const demoThumbnailUrl = 'https://i.ibb.co/G2L2Gwp/API-Course.png';
 export const demoChannelUrl = '/channel/UCmXmlB4-HJytD7wek0Uo97A';
 export const demoVideoUrl = '/video/GDa8kZLNhJ4';
-export const demoChannelTitle = "Abhi's Youtube";
-export const demoVideoTitle = 'React Learning';
-export const demoProfilePicture = 'http://dergipark.org.tr/assets/app/images/buddy_sample.png'
+export const demoChannelTitle = 'ATUBE';
+export const demoVideoTitle = 'Recommended for you';
+export const demoProfilePicture = 'https://i.ibb.co/s9Qys2j/logo.png';

@@ -1,62 +1,43 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Box, Stack, Typography } from "@mui/material";
-
 import { fetchFromAPI } from "../utils/fetchFromAPI";
 import { Videos, Sidebar } from "./";
+import { categories } from "../utils/constants";
+import { readLocalData } from "../utils/localStore";
 
 const Feed = () => {
-  const [selectedCategory, setSelectedCategory] = useState("New");
+  const [selectedCategory, setSelectedCategory] = useState("For you");
   const [videos, setVideos] = useState(null);
+  const [place, setPlace] = useState(readLocalData().preferences.location || "");
+  const selected = useMemo(() => categories.find(c => c.name === selectedCategory) || categories[0], [selectedCategory]);
 
   useEffect(() => {
+    const refresh = () => setPlace(readLocalData().preferences.location || "");
+    window.addEventListener("abhi-local-data", refresh);
+    return () => window.removeEventListener("abhi-local-data", refresh);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
     setVideos(null);
+    const localQuery = selectedCategory === "For you" && place ? `popular videos in ${place} India` : selected.query;
+    fetchFromAPI(`search?part=snippet&q=${encodeURIComponent(localQuery)}&type=video&maxResults=30`)
+      .then(data => { if (active) setVideos(data.items || []); })
+      .catch(() => { if (active) setVideos([]); });
+    return () => { active = false; };
+  }, [selected, selectedCategory, place]);
 
-    fetchFromAPI(`search?part=snippet&q=${selectedCategory}`).then((data) =>
-      setVideos(data.items)
-    );
-  }, [selectedCategory]);
-
-  return (
-    <Stack sx={{ flexDirection: { sx: "column", md: "row" } }}>
-      <Box
-        sx={{
-          height: { sx: "auto", md: "92vh" },
-          borderRight: "1px solid #3d3d3d",
-          px: { sx: 0, md: 2 },
-        }}
-      >
-        <Sidebar
-          selectedCategory={selectedCategory}
-          setSelectedCategory={setSelectedCategory}
-        />
-
-        <Typography
-          className="copyright"
-          variant="body2"
-          sx={{ mt: 1.5, color: "#fff" }}
-        >
-          Copyright © 2024 Abhi's Youtube
-        </Typography>
-      </Box>
-
-      <Box p={2} sx={{ overflowY: "auto", height: "90vh", flex: 2 }}>
-        <Typography
-          variant="h4"
-          fontWeight="bold"
-          mb={2}
-          sx={{ color: "white" }}
-        >
-          {selectedCategory} <span style={{ color: "#FC1503" }}>videos</span>
-        </Typography>
-
-        <Videos videos={videos} />
-      </Box>
+  return <Box sx={{maxWidth:1440,mx:"auto",pb:10}}>
+    <Sidebar selectedCategory={selectedCategory} setSelectedCategory={setSelectedCategory}/>
+    <Stack px={{xs:2,md:3}} pt={2} pb={1} gap={.4}>
+      <Typography variant="h5" fontWeight={850} sx={{color:"#183d38",letterSpacing:"-.6px"}}>
+        {selectedCategory === "For you" && place ? `Around ${place}` : selectedCategory}
+      </Typography>
+      <Typography variant="body2" sx={{color:"#718581"}}>
+        {selectedCategory === "For you" && place ? `Popular videos around ${place}` : "Fresh videos picked for your day"}
+      </Typography>
     </Stack>
-  );
+    <Box px={{xs:1.5,md:3}} pt={1}><Videos videos={videos}/></Box>
+  </Box>;
 };
-
 export default Feed;
-
-
-//feed.jsx
-
